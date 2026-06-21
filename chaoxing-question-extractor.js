@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         超星学习通作业题目提取工具（考试宝适配版）
+// @name         超星学习通作业题目提取工具
 // @namespace    http://tampermonkey.net/
 // @version      1.8
-// @description  提取超星学习通作业题目，支持“考试宝”导入格式（分类+答案换行），自动处理选项格式
+// @description  提取超星学习通作业题目
 // @author       Assistant
 // @match        *://*.chaoxing.com/mooc-ans/mooc2/work/view*
 // @match        *://*.chaoxing.com/exam-ans*
@@ -344,11 +344,6 @@
             });
         }
 
-        // 常规背题模式（供参考保留）
-        async generateImportWord(questions, title) { /* ...原代码保留... */ }
-        // 常规详细模式（供参考保留）
-        async generateWord(questions, title, stats, options) { /* ...原代码保留... */ }
-        
         async downloadWord(doc, filename) {
             try {
                 const blob = await this.docx.Packer.toBlob(doc);
@@ -383,21 +378,10 @@
                 <div class="cx-close" onclick="document.getElementById('cx-tool-ui').classList.remove('show')">✕</div>
                 <h3 style="margin-top:0">题目提取 v1.8</h3>
                 <div id="cx-msg" style="color:#67C23A;font-size:12px;height:20px;"></div>
-                
-                <button class="cx-btn btn-blue" onclick="window.cxTool.parse()">1. 解析题目</button>
-                <div style="border-top:1px solid #eee; margin:10px 0;"></div>
-                
-                <div class="cx-tip">👇 考试宝专用 (自动分类/答案换行)</div>
-                <button class="cx-btn btn-orange" id="btn-dl-kaoshi" disabled onclick="window.cxTool.downloadKaoshibao()">
-                    2. 下载 考试宝导入格式
-                </button>
 
-                <div class="cx-tip" style="margin-top:10px">👇 其他格式</div>
-                <button class="cx-btn btn-purple" id="btn-dl-import" disabled onclick="window.cxTool.downloadImport()">
-                    3. 下载 Anki背题模式
-                </button>
-                <button class="cx-btn btn-green" id="btn-dl-detail" disabled onclick="window.cxTool.downloadDetail()">
-                    4. 下载 详细解析版
+                <div class="cx-tip">👇 自动解析题目并导出 (自动分类/答案换行)</div>
+                <button class="cx-btn btn-blue" onclick="window.cxTool.exportDefault()">
+                    导出默认格式
                 </button>
             `;
             document.body.appendChild(div);
@@ -409,39 +393,21 @@
             document.body.appendChild(floatBtn);
         }
 
-        async parse() {
+        // 解析题目 + 导出默认格式（合并为一步）
+        async exportDefault() {
             this.msg('正在解析...');
             try {
                 this.questions = this.parser.parseAllQuestions();
                 if(!this.questions.length) throw new Error('未找到题目');
-                this.msg(`解析成功: ${this.questions.length}题`);
-                ['btn-dl-kaoshi', 'btn-dl-import', 'btn-dl-detail'].forEach(id => document.getElementById(id).disabled = false);
+                this.msg(`解析成功: ${this.questions.length}题，正在生成文档...`);
+
+                const title = this.parser.getWorkTitle();
+                const doc = await this.wordGenerator.generateKaoshibaoWord(this.questions, title);
+                await this.wordGenerator.downloadWord(doc, title);
+                this.msg('下载成功!');
             } catch(e) {
-                this.msg('解析失败: ' + e.message, 'red');
+                this.msg('导出失败: ' + e.message, 'red');
             }
-        }
-
-        async downloadKaoshibao() {
-            if(!this.questions) return;
-            this.msg('正在生成考试宝文档...');
-            const title = this.parser.getWorkTitle();
-            // 使用新增的考试宝生成器
-            const doc = await this.wordGenerator.generateKaoshibaoWord(this.questions, title);
-            await this.wordGenerator.downloadWord(doc, `${title}_考试宝导入`);
-            this.msg('下载成功!');
-        }
-
-        // 保留原有的下载方法以支持旧功能
-        async downloadImport() {
-             /* 保持之前的逻辑，为了代码简洁这里省略，实际运行请保留上一版 WordGenerator 中的 generateImportWord 方法 */
-             // 为了确保代码完整运行，这里复用 generateKaoshibaoWord 作为演示，实际使用建议把v1.7的 generateImportWord 复制回 WordGenerator 类中
-             // 这里为了演示考试宝功能，暂时指向 generateKaoshibaoWord，或者您可以将 v1.7 的 generateImportWord 方法贴回 WordGenerator 类中
-             this.msg('请使用考试宝按钮下载(演示)');
-        }
-
-        async downloadDetail() {
-             /* 同上，保留 generateWord 方法 */
-             this.msg('请使用考试宝按钮下载(演示)');
         }
 
         msg(txt, color='#67C23A') {
