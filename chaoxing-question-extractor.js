@@ -86,9 +86,15 @@
             const titleEl = container.querySelector('.mark_name');
             if (titleEl) {
                 const text = titleEl.textContent.trim();
-                const typeMatch = text.match(/\((.*?题)\)/);
-                const numMatch = text.match(/^(\d+)\./);
-                q.type = typeMatch ? typeMatch[1] : '未知题型';
+                // 兼容全角/半角括号，并对常见题型做关键词兜底
+                const typeMatch = text.match(/[(（]\s*(.*?题)\s*[)）]/);
+                const numMatch = text.match(/^(\d+)\s*[.．、]/);
+                if (typeMatch) {
+                    q.type = typeMatch[1];
+                } else {
+                    const keyword = ['单选', '多选', '判断', '填空', '简答', '论述', '名词解释'].find(k => text.includes(k));
+                    q.type = keyword ? keyword + '题' : '未知题型';
+                }
                 q.number = numMatch ? numMatch[1] : index.toString();
             }
 

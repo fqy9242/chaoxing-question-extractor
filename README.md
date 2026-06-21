@@ -6,6 +6,10 @@
 
 导出文档采用「自动分类 + 答案换行」的默认格式，可直接导入主流刷题软件，也适合打印背诵。
 
+![image-20260621212832369](https://q-gallery.oss-cn-guangzhou.aliyuncs.com/img/202606212128501.png)
+
+![image-20260621212859833](https://q-gallery.oss-cn-guangzhou.aliyuncs.com/img/202606212128916.png)
+
 ## ✨ 功能特性
 
 * **📷 全面提取**：支持提取题目文本、选项、图片、正确答案、我的答案、解析、得分。
@@ -34,6 +38,3 @@
 本脚本使用了以下开源库（已通过 `@require` 引用）：
 * [docx](https://github.com/dolanmiu/docx): 用于在浏览器端生成 Word 文档。
 * [FileSaver.js](https://github.com/eligrey/FileSaver.js): 用于保存文件。
-
----
-*Created by Assistant, Modified by qht*
